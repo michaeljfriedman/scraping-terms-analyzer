@@ -17,7 +17,6 @@ A FastAPI web application for analyzing scraping terms. Currently a skeleton app
 ```
 
 ## Endpoints
-- `GET /health` - Health check endpoint
 - `POST /v1/analyze-scraping-terms` - Analyze scraping terms (empty business logic)
 
 ## Running the Application

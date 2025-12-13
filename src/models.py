@@ -11,8 +11,3 @@ class AnalyzeScrapingTermsResponse(BaseModel):
     success: bool
     message: str
     data: Optional[dict[str, Any]] = None
-
-
-class HealthResponse(BaseModel):
-    status: str
-    version: str
