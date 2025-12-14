@@ -1,0 +1,7 @@
+[
+  {"url": "https://amazon.com", "expected_result": "undeterminable"},
+  {"url": "https://ebay.com", "expected_result": null},
+  {"url": "https://walmart.com", "expected_result": "undeterminable"},
+  {"url": "https://etsy.com", "expected_result": "prohibited"},
+  {"url": "https://aliexpress.com", "expected_result": null}
+]
