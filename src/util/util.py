@@ -1,4 +1,5 @@
 import httpx
+import json
 import logging
 from bs4 import BeautifulSoup
 from http import HTTPStatus
@@ -239,7 +240,7 @@ async def analyze(text: str, model: str = "gpt-5-nano") -> dict[str, Any]:
     try:
         response: Response = await client.responses.create(
             model=model,
-            messages=[
+            input=[
                 {
                     "role": "system",
                     "content": system_prompt
@@ -257,12 +258,16 @@ async def analyze(text: str, model: str = "gpt-5-nano") -> dict[str, Any]:
     logger.info("OpenAI API call succeeded")
 
     # Parse response
-    try:
-        response_dict = response.model_dump()
-    except Exception as e:
-        logger.exception(f"Failed to parse OpenAI response: {e}")
-        raise RuntimeError(f"Unable to parse OpenAI response {e}")
+    for output_item in response.output or []:
+        for content_item in output_item.content or []:
+            if content_item.type == "output_text":
+                text_output = content_item.text
+                try:
+                    response_dict = json.loads(text_output)
+                    logger.info("Analysis completed successfully")
+                    return response_dict
+                except Exception as e:
+                    logger.exception(f"Failed to parse OpenAI response: {e}")
+                    raise RuntimeError(f"Unable to parse OpenAI response {e}")
 
-    logger.info("Analysis completed successfully")
-
-    return response_dict
+    raise RuntimeError("No valid output found in OpenAI response")
