@@ -1,8 +1,0 @@
-[
- {"scraping_policy": "undeterminable", "text": "terms/aliexpress.txt"},
-  {"scraping_policy": "prohibited", "text": "terms/amazon.txt"},
-  {"scraping_policy": "prohibited", "text": "terms/ebay.txt"},
-  {"scraping_policy": "prohibited", "text": "terms/etsy.txt"},
-  {"scraping_policy": "allowed", "text": "terms/etsy_allowed.txt"},
-  {"scraping_policy": "prohibited", "text": "terms/walmart.txt"}
-]

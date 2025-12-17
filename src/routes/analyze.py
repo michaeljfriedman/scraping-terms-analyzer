@@ -6,7 +6,13 @@ from src.util.util import find_terms_urls, extract_text, analyze, ForbiddenReque
 router = APIRouter(prefix="/v1", tags=["analyze"])
 logger = logging.getLogger("app")
 
-TERMS_KEYWORDS = ["terms", "conditions", "agreement", "legal", "policy"]
+TERMS_KEYWORDS = [
+  "terms",
+  "conditions",
+  "agreement",
+  "legal",
+  "policy"
+]
 
 
 @router.post(

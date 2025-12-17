@@ -1,12 +1,34 @@
+import argparse
 import asyncio
 import httpx
 import json
+import logging
 import os
-import sys
 from typing import Any
 from util.util import find_terms_urls, extract_text, analyze, ForbiddenRequestError
-from logging_config import setup_logging
+from logging.handlers import RotatingFileHandler
 
+
+def setup_logging(log_level: str = "INFO") -> logging.Logger:
+    logger = logging.getLogger("test")
+    logger.setLevel(getattr(logging, log_level.upper(), logging.INFO))
+
+    formatter = logging.Formatter(
+        "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S")
+
+    file_handler = RotatingFileHandler("test.log",
+                                       maxBytes=10 * 1024 * 1024,
+                                       backupCount=5)
+    file_handler.setLevel(logging.DEBUG)
+    file_handler.setFormatter(formatter)
+
+    logger.addHandler(file_handler)
+
+    return logger
+
+
+# Set up logging
 log_level = os.getenv("LOG_LEVEL", "INFO")
 logger = setup_logging(log_level)
 
@@ -128,21 +150,6 @@ async def test_analyze(terms_documents: list[str]) -> list[dict[str, Any]]:
     return results
 
 
-def load_texts_from_folder(folder_path: str) -> list[str]:
-    """
-    Loads all text files from a given folder and returns their contents as a list of strings.
-    """
-    texts: list[str] = []
-
-    for filename in sorted(os.listdir(folder_path)):
-        if filename.endswith(".txt"):
-            file_path = os.path.join(folder_path, filename)
-            with open(file_path, "r", encoding="utf-8") as f:
-                texts.append(f.read())
-
-    return texts
-
-
 async def test_analyze_scraping_terms(
     dataset: list[dict[str, Any]],
     base_url: str,
@@ -177,70 +184,118 @@ async def test_analyze_scraping_terms(
     return results
 
 
+def load_texts_from_folder(folder_path: str) -> list[str]:
+    """
+    Loads all text files from a given folder and returns their contents as a list of strings.
+    """
+    texts: list[str] = []
+
+    for filename in sorted(os.listdir(folder_path)):
+        if filename.endswith(".txt"):
+            file_path = os.path.join(folder_path, filename)
+            with open(file_path, "r", encoding="utf-8") as f:
+                texts.append(f.read())
+
+    return texts
+
+
+# Run tests
 async def main():
-    if len(sys.argv) != 5:
-        print(
-            "Usage: python script.py <ecommerce_dataset_file.json> <terms_dataset_folder.json> <keywords_file.json> <base_url>"
-        )
-        sys.exit(1)
+    parser = argparse.ArgumentParser(description="Run async test helpers")
 
-    ecommerce_dataset_file = sys.argv[1]
-    terms_dataset_folder = sys.argv[2]
-    keywords_file = sys.argv[3]
-    base_url = sys.argv[4]
+    parser.add_argument(
+        "-e",
+        "--ecommerce-dataset",
+        help="Path to ecommerce dataset JSON file",
+    )
+    parser.add_argument(
+        "-t",
+        "--terms-dataset-folder",
+        help="Folder containing .txt terms documents",
+    )
+    parser.add_argument(
+        "-k",
+        "--keywords",
+        help="Path to keywords JSON file",
+    )
+    parser.add_argument(
+        "-b",
+        "--base-url",
+        help="Base URL for analyze scraping terms API",
+    )
+    parser.add_argument(
+        "--tests",
+        nargs="*",
+        help="Optional list of test functions to run",
+    )
 
-    # Load ecommerce dataset
-    try:
-        with open(ecommerce_dataset_file, "r", encoding="utf-8") as f:
-            ecommerce_dataset = json.load(f)
-    except Exception as e:
-        logger.info(
-            f"Failed to read dataset file '{ecommerce_dataset_file}': {e}")
-        sys.exit(1)
+    args = parser.parse_args()
 
-    # Load terms dataset
-    terms_dataset = load_texts_from_folder(terms_dataset_folder)
+    # Test registry with required args
+    test_registry = {
+        "test_find_terms_urls": {
+            "requires": ["ecommerce_dataset", "keywords"],
+        },
+        "test_find_and_extract_terms": {
+            "requires": ["ecommerce_dataset", "keywords"],
+        },
+        "test_analyze": {
+            "requires": ["terms_dataset_folder"],
+        },
+        "test_analyze_scraping_terms": {
+            "requires": ["ecommerce_dataset", "base_url"],
+        },
+    }
 
-    # Load keywords
-    try:
-        with open(keywords_file, "r", encoding="utf-8") as f:
-            keywords = json.load(f)
-            if not isinstance(keywords, list) or not all(
-                    isinstance(k, str) for k in keywords):
+    tests_to_run = args.tests or list(test_registry.keys())
+
+    # Validate test names
+    for test_name in tests_to_run:
+        if test_name not in test_registry:
+            raise ValueError(f"Unknown test '{test_name}'")
+
+    # Validate required arguments per test
+    for test_name in tests_to_run:
+        for required_arg in test_registry[test_name]["requires"]:
+            if getattr(args, required_arg) is None:
                 raise ValueError(
-                    "Keywords file must contain a list of strings.")
-    except Exception as e:
-        logger.info(f"Failed to read keywords file '{keywords_file}': {e}")
-        sys.exit(1)
+                    f"{test_name} requires --{required_arg.replace('_', '-')}")
 
-    # Test find_terms_urls
-    # logger.info("Testing find_terms_urls...")
-    # results = await test_find_terms_urls(ecommerce_dataset, keywords)
-    # logger.info(json.dumps(results, indent=2))
+    # Load shared inputs lazily
+    ecommerce_dataset = None
+    keywords = None
+    terms_dataset = None
 
-    # # Test find_and_extract_terms
-    # logger.info("Testing find_and_extract_terms...")
-    # results = await test_find_and_extract_terms(ecommerce_dataset, keywords)
-    # logger.info(json.dumps(results, indent=2))
+    if args.ecommerce_dataset:
+        with open(args.ecommerce_dataset, "r", encoding="utf-8") as f:
+            ecommerce_dataset = json.load(f)
 
-    # Test analyze with previous results
-    # logger.info("Testing analyze with previous results...")
-    # terms_documents = [
-    #     result["extracted_texts"][url] for result in results
-    #     for url in result["extracted_texts"] if result["extracted_texts"][url]
-    # ]
-    # results = await test_analyze(terms_documents)
-    # logger.info(json.dumps(results, indent=2))
+    if args.keywords:
+        with open(args.keywords, "r", encoding="utf-8") as f:
+            keywords = json.load(f)
 
-    # Test analyze with dataset from command line argument
-    # logger.info("Testing analyze with dataset from command line argument...")
-    # results = await test_analyze(terms_dataset)
-    # logger.info(json.dumps(results, indent=2))
+    if args.terms_dataset_folder:
+        terms_dataset = load_texts_from_folder(args.terms_dataset_folder)
 
-    # Test analyze_scraping_terms
-    logger.info("Testing analyze_scraping_terms...")
-    results = await test_analyze_scraping_terms(ecommerce_dataset, base_url)
-    logger.info(json.dumps(results, indent=2))
+    # Execute tests
+    test_runners = {
+        "test_find_terms_urls":
+        lambda: test_find_terms_urls(ecommerce_dataset, keywords),
+        "test_find_and_extract_terms":
+        lambda: test_find_and_extract_terms(ecommerce_dataset, keywords),
+        "test_analyze":
+        lambda: test_analyze(terms_dataset),
+        "test_analyze_scraping_terms":
+        lambda: test_analyze_scraping_terms(ecommerce_dataset, args.base_url),
+    }
+
+    for test_name in tests_to_run:
+        print(f"Running {test_name}...")
+
+        runner = test_runners[test_name]
+        results = await runner()
+
+        print(json.dumps(results, indent=2), end="\n\n")
 
 
 if __name__ == "__main__":

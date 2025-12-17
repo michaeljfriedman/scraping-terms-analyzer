@@ -219,7 +219,7 @@ async def analyze(text: str, model: str = "gpt-5-nano") -> dict[str, Any]:
     { "scraping_allowed": boolean, "excerpt": string | null }
     
     "scraping_allowed" should be true if scraping is allowed or there is no indication in the
-    terms about a scraping policy, and false if not "excerpt" should contain a string text snippet
+    terms about a scraping policy, and false if not. "excerpt" should contain a string text snippet
     from the terms that indicates whether scraping is allowed or not. If there was no indication
     in the terms, it should be null.
     
