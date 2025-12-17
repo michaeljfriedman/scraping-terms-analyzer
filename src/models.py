@@ -1,13 +1,14 @@
 from pydantic import BaseModel
-from typing import Any, Optional
+from typing import Any
 
+PROHIBITED = "prohibited"
+ALLOWED = "allowed"
+UNDETERMINABLE = "undeterminable"
 
 class AnalyzeScrapingTermsRequest(BaseModel):
-    terms: list[str]
-    options: Optional[dict[str, Any]] = None
+    url: str
 
 
 class AnalyzeScrapingTermsResponse(BaseModel):
-    success: bool
-    message: str
-    data: Optional[dict[str, Any]] = None
+    overall_scraping_policy: str
+    terms: list[dict[str, Any]]
