@@ -46,19 +46,15 @@ Response
 ### Response
 ```json
 {
-    "url": "https://example.com",
-    "response": {
-      "overall_scraping_policy": "prohibited | allowed | undeterminable",
-      "terms": [
-        {
-          "url": "https://example.com/terms",
-          "scraping_policy": "prohibited | allowed | undeterminable",
-          "excerpt": "You may not use automated scraping, robots, ..."
-        }
-      ]
-    },
-    "exception": "Exceptions during execution | null"
-  }
+  "overall_scraping_policy": "prohibited | allowed | undeterminable",
+  "terms": [
+    {
+      "url": "https://example.com/terms",
+      "scraping_policy": "prohibited | allowed | undeterminable",
+      "excerpt": "You may not use automated scraping, robots, ..."
+    }
+  ]
+}
 ```
 
 ## Running the Application
