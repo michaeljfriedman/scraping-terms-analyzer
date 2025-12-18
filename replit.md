@@ -1,7 +1,7 @@
 # Scraping Terms Analyzer API
 
 ## Overview
-A FastAPI web application for analyzing scraping terms. Currently a skeleton application with empty business logic.
+A FastAPI web application for analyzing scraping terms of use of a website.
 
 ## Project Structure
 ```
@@ -14,6 +14,8 @@ A FastAPI web application for analyzing scraping terms. Currently a skeleton app
 │   └── routes/
 │       ├── __init__.py
 │       └── analyze.py   # Analyze scraping terms endpoint
+│   └── util/
+│       └── util.py      # Utility functions for scraping terms analysis
 ```
 
 ## Endpoints
@@ -27,6 +29,5 @@ The server runs on port 5000.
 
 ## Environment Variables
 - `LOG_LEVEL` - Logging level (default: INFO)
+- `OPENAI_API_KEY` - OpenAI API key for GPT calls
 
-## Recent Changes
-- 2025-12-13: Initial skeleton setup with logging and analyze-scraping-terms endpoint
