@@ -10,7 +10,7 @@ from logging.handlers import RotatingFileHandler
 
 
 def setup_logging(log_level: str = "INFO") -> logging.Logger:
-    logger = logging.getLogger("test")
+    logger = logging.getLogger("app")
     logger.setLevel(getattr(logging, log_level.upper(), logging.INFO))
 
     formatter = logging.Formatter(

@@ -91,6 +91,9 @@ async def find_terms_urls(url: str, keywords: list[str]) -> list[str]:
     try:
         anchors = soup.find_all(anchor_tag)
         logger.info(f"Found {len(anchors)} anchor tags")
+        logger.debug(
+            f"Anchors: {[a.get_text() for a in anchors]}, hrefs: {[a.get(href_tag) for a in anchors]}"
+        )
     except Exception as e:
         logger.error("Failed to search for anchor tags in footer")
         raise RuntimeError(
@@ -107,7 +110,8 @@ async def find_terms_urls(url: str, keywords: list[str]) -> list[str]:
 
         if any(keyword in text for keyword in keywords_lower):
             full_url = urljoin(url, href)
-            matches.append(full_url)
+            if full_url not in matches:
+                matches.append(full_url)
             logger.info(f"Match found: {full_url}")
 
     logger.info(f"Total matches found: {len(matches)}")
@@ -183,13 +187,14 @@ async def extract_text(url: str) -> str:
     # Extract text
     text = soup.get_text()
     if not text or not text.strip():
-        logger.info("No text content extracted from URL: %s", url)
+        logger.info(f"No text content extracted from URL: {url}")
         raise ExtractionError(f"No text content extracted from URL: {url}")
-    logger.info("Text extraction successful for URL: %s", url)
+    logger.info(f"Text extraction successful for URL: {url}")
 
     # Minify text
     minified_text = " ".join(text.split()).replace("\"", "").replace("'", "")
     logger.info("Text minification completed for URL: %s", url)
+    logger.debug(f"Minified text: {minified_text}")
 
     return minified_text
 
@@ -256,6 +261,7 @@ async def analyze(text: str, model: str = "gpt-5-nano") -> dict[str, Any]:
         raise RuntimeError(f"OpenAI API call failed: {e}")
 
     logger.info("OpenAI API call succeeded")
+    logger.debug(f"OpenAI response: {response}")
 
     # Parse response
     for output_item in response.output or []:
