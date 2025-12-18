@@ -26,4 +26,5 @@ venv/
 ENV/
 .pythonlibs/
 app.log
-test_results.txt
+test.log
+tests/
