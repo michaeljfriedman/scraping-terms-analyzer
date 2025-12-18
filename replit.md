@@ -18,8 +18,48 @@ A FastAPI web application for analyzing scraping terms of use of a website.
 │       └── util.py      # Utility functions for scraping terms analysis
 ```
 
+## Approach
+```
+API Endpoint
+↓ 
+Find potential Terms of Service documents (keywords)
+↓ 
+Extract Text
+↓ 
+Policy Classification (LLM)
+↓ 
+Aggregation (prohibited > allowed > undeterminable)
+↓ 
+Response
+```
+
 ## Endpoints
 - `POST /v1/analyze-scraping-terms` - Analyze scraping terms (empty business logic)
+
+### Request
+```json
+{
+  "url": "https://example.com"
+}
+```
+
+### Response
+```json
+{
+    "url": "https://example.com",
+    "response": {
+      "overall_scraping_policy": "prohibited | allowed | undeterminable",
+      "terms": [
+        {
+          "url": "https://example.com/terms",
+          "scraping_policy": "prohibited | allowed | undeterminable",
+          "excerpt": "You may not use automated scraping, robots, ..."
+        }
+      ]
+    },
+    "exception": "Exceptions during execution | null"
+  }
+```
 
 ## Running the Application
 ```bash
